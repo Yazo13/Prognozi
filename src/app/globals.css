@@ -1,0 +1,404 @@
+/* ============================================================
+   შენი პროგნოზი — დიზაინ სისტემა
+   შავი ბაზა, ლურჯი აქცენტი მხოლოდ მთავარ ადგილებში.
+   --accent იცვლება ადმინიდან (სპონსორის ფერი).
+   ============================================================ */
+
+@font-face { font-family: "FiraGO"; src: url("/fonts/FiraGO-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "FiraGO"; src: url("/fonts/FiraGO-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "FiraGO"; src: url("/fonts/FiraGO-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "FiraGO"; src: url("/fonts/FiraGO-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+/* მთავრული — FiraGO-ს მხედრულიდან აგებული დიდი ასოები (იხ. scripts/build-mtavruli.py) */
+@font-face { font-family: "Mtavruli"; src: url("/fonts/Mtavruli-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Mtavruli"; src: url("/fonts/Mtavruli-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Mtavruli"; src: url("/fonts/Mtavruli-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Mtavruli"; src: url("/fonts/Mtavruli-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+
+:root {
+  --bg: #0a0a0b;
+  --bg-raise: #111113;
+  --bg-sunk: #070708;
+  --line: #1e1e21;
+  --line-2: #2a2a2e;
+  --text: #f1f0ec;
+  --text-2: #b9b8b3;
+  --muted: #7d7c80;
+
+  --accent: #2f6bff;
+  --accent-ink: #ffffff;
+
+  --won: #2fbf71;
+  --lost: #ef4b42;
+  --void: #7d7c80;
+
+  --f-body: "FiraGO", system-ui, sans-serif;
+  --f-caps: "Mtavruli", "FiraGO", system-ui, sans-serif;
+
+  --wrap: 1240px;
+  --gut: clamp(16px, 3vw, 32px);
+  --r: 2px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.55 var(--f-body);
+  font-feature-settings: "lnum" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- ტიპოგრაფია ---------- */
+.caps { font-family: var(--f-caps); text-transform: uppercase; letter-spacing: .02em; }
+.num { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+.eyebrow {
+  font-family: var(--f-caps); font-weight: 600; font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+.h-display { font-family: var(--f-caps); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: .005em; margin: 0; }
+.h-section { font-family: var(--f-caps); font-weight: 700; font-size: 20px; letter-spacing: .03em; text-transform: uppercase; margin: 0; }
+.muted { color: var(--muted); }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut); }
+
+/* ---------- ჰედერი ---------- */
+.site-header { border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 30; background: rgba(10,10,11,.92); backdrop-filter: saturate(140%) blur(10px); }
+.site-header .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 6px; font-family: var(--f-caps); font-weight: 800; font-size: 17px; letter-spacing: .02em; white-space: nowrap; }
+.brand b { font-weight: 800; }
+.brand span { background: #f1f0ec; color: var(--accent); padding: 3px 7px 2px; line-height: 1; }
+.nav { display: flex; gap: 2px; margin-right: auto; }
+.nav a {
+  font-family: var(--f-caps); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+  padding: 8px 12px; color: var(--text-2); position: relative;
+}
+.nav a:hover { color: var(--text); }
+.nav a[aria-current="page"] { color: var(--text); }
+.nav a[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -13px; height: 2px; background: var(--accent); }
+.sponsor-slot { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+.sponsor-slot img { height: 26px; width: auto; }
+.nav-toggle { display: none; }
+
+@media (max-width: 860px) {
+  .site-header .wrap { gap: 12px; }
+  .nav { position: fixed; inset: 64px 0 auto 0; flex-direction: column; background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px var(--gut) 16px; display: none; }
+  .nav[data-open="true"] { display: flex; }
+  .nav a { padding: 14px 0; font-size: 15px; border-bottom: 1px solid var(--line); }
+  .nav a[aria-current="page"]::after { display: none; }
+  .nav a[aria-current="page"] { color: var(--accent); }
+  .nav-toggle { display: inline-flex; margin-left: auto; background: none; border: 1px solid var(--line-2); padding: 8px 10px; cursor: pointer; }
+  .sponsor-slot .sponsor-label { display: none; }
+}
+
+/* ---------- ჰერო: ბილეთი როგორც განტოლება ---------- */
+.hero { border-bottom: 1px solid var(--line); padding: clamp(28px, 4vw, 48px) 0 clamp(32px, 4.5vw, 56px); }
+.hero-sub { margin: 18px 0 0; color: var(--text-2); font-size: 16px; max-width: 46ch; }
+.hx-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line-2); }
+.hx-title { margin: 8px 0 0; font-family: var(--f-caps); font-weight: 800; font-size: clamp(26px, 3.2vw, 40px); line-height: 1; text-transform: uppercase; letter-spacing: .01em; }
+.hx-sub { color: var(--muted); font-weight: 700; }
+.hx-eq { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 24vw, 320px); gap: 0; }
+.hx-legs { display: flex; align-items: stretch; min-width: 0; }
+.hx-op { flex: none; width: 44px; display: grid; place-items: center; font-family: var(--f-caps); font-weight: 700; font-size: 26px; color: var(--muted); }
+.hx-leg { flex: 1 1 0; min-width: 0; display: grid; gap: 12px; align-content: start; padding: 24px 0 4px; }
+.hx-leg-top { display: flex; gap: 10px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-leg-top .num { font-weight: 700; color: var(--text); }
+.hx-crests { display: flex; gap: 4px; }
+.hx-match { display: grid; gap: 2px; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.hx-match span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hx-leg-pick { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.hx-leg-pick b { font-weight: 600; font-size: 14px; color: var(--text); }
+.hx-leg-odds { font-family: var(--f-caps); font-weight: 800; font-size: clamp(30px, 3vw, 40px); line-height: 1; }
+.hx-leg[data-status="LOST"] .hx-leg-odds { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 3px; }
+.hx-result { display: grid; gap: 14px; align-content: start; padding: 24px 0 4px 32px; border-left: 1px solid var(--line-2); }
+.hx-total { font-family: var(--f-caps); font-weight: 800; font-size: clamp(64px, 7.5vw, 112px); line-height: .82; color: var(--accent); letter-spacing: -.02em; }
+.hx-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 4px; }
+
+/* დღის პოზიცია */
+.hx-duel { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 32px 32px 8px 0; }
+.hx-side { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.hx-side.right { flex-direction: row-reverse; text-align: right; }
+.hx-team { font-family: var(--f-caps); font-weight: 800; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.05; text-transform: uppercase; }
+.hx-mid { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 0 12px; }
+.hx-time { font-family: var(--f-caps); font-weight: 800; font-size: 28px; line-height: 1; }
+.hx-pick { font-weight: 600; font-size: 16px; max-width: 22ch; }
+
+@media (max-width: 960px) {
+  .hx-eq { grid-template-columns: 1fr; }
+  .hx-result { border-left: 0; border-top: 1px solid var(--line-2); padding: 20px 0 0; margin-top: 20px; }
+  .hx-legs { flex-direction: column; }
+  .hx-legs > .hx-op:last-child { display: none; }
+  .hx-op { width: auto; height: 28px; font-size: 20px; justify-content: start; padding-left: 2px; }
+  .hx-leg { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top odds" "match odds" "pick pick"; padding: 8px 0; gap: 8px 16px; }
+  .hx-leg-top { grid-area: top; }
+  .hx-crests { display: none; }
+  .hx-match { grid-area: match; }
+  .hx-leg-pick { grid-area: pick; }
+  .hx-leg-odds { grid-area: odds; align-self: center; }
+  .hx-leg > .status { grid-column: 1 / -1; }
+  .hx-duel { grid-template-columns: 1fr; padding: 24px 0 0; gap: 16px; }
+  .hx-side, .hx-side.right { flex-direction: row; text-align: left; }
+  .hx-mid { justify-items: start; text-align: left; padding: 8px 0; border-block: 1px solid var(--line); }
+  .hx-head { flex-wrap: wrap; }
+}
+
+/* ---------- ბილეთის ბარათი ---------- */
+.slip { position: relative; }
+.slip-body { background: var(--bg-raise); border: 1px solid var(--line-2); padding: 22px 24px 20px; }
+.slip-body.compact { padding: 18px 18px 16px; }
+.slip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
+.slip-legs { list-style: none; margin: 0; padding: 0; }
+.slip-leg { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.slip-leg .match { font-weight: 600; font-size: 14px; line-height: 1.3; }
+.slip-leg .pick { font-size: 13px; color: var(--text-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.slip-leg .odds { font-weight: 700; font-size: 15px; grid-row: span 2; align-self: center; }
+.slip-leg[data-status="LOST"] .match, .slip-leg[data-status="LOST"] .odds { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--muted); }
+.slip-total { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 18px 0 6px; }
+.slip-total .big { font-family: var(--f-caps); font-weight: 800; font-size: clamp(48px, 6vw, 72px); line-height: .85; color: var(--text); letter-spacing: -.01em; }
+.slip-total .big small { font-size: .38em; font-weight: 700; margin-right: 4px; color: var(--muted); }
+.slip-prob { margin-top: 14px; }
+.slip-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+.slip-link { font-family: var(--f-caps); font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-2); }
+.slip-link:hover { color: var(--text); }
+
+/* ---------- ალბათობის ზოლი ---------- */
+.prob { display: grid; gap: 6px; }
+.prob-row { display: flex; justify-content: space-between; font-size: 12px; }
+.prob-track { height: 4px; background: var(--line-2); position: relative; }
+.prob-fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+
+/* ---------- სტატუსი ---------- */
+.status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-caps); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.status::before { content: ""; width: 7px; height: 7px; border: 1.5px solid currentColor; }
+.status[data-s="WON"] { color: var(--won); }
+.status[data-s="WON"]::before { background: currentColor; }
+.status[data-s="LOST"] { color: var(--lost); }
+.status[data-s="LOST"]::before { background: currentColor; }
+.status[data-s="VOID"] { color: var(--void); }
+.status[data-s="PENDING"] { color: var(--text-2); }
+
+/* ---------- გუნდის ნიშანი ---------- */
+.crest { display: inline-grid; place-items: center; flex: none; width: var(--s, 28px); height: var(--s, 28px); }
+.crest img { width: 100%; height: 100%; object-fit: contain; }
+.crest.mono { background: var(--line-2); color: var(--text-2); font-family: var(--f-caps); font-weight: 700; font-size: calc(var(--s, 28px) * .42); }
+
+/* ---------- პოზიციის მწკრივი ---------- */
+.pos-list { border-top: 1px solid var(--line-2); }
+.pos {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1.5fr) minmax(0, 1fr) 78px;
+  gap: 14px 20px; align-items: center;
+  padding: 16px 0; border-bottom: 1px solid var(--line);
+}
+.pos-time { display: grid; gap: 4px; align-self: start; padding-top: 2px; }
+.pos-time b { font-weight: 600; font-size: 15px; }
+.pos-teams { display: grid; gap: 6px; min-width: 0; }
+.pos-team { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 500; }
+.pos-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pos-team .score { margin-left: auto; font-weight: 700; color: var(--text); }
+.pos-comp { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pos-pick { display: grid; gap: 4px; min-width: 0; }
+.pos-pick .market { font-size: 12px; color: var(--muted); }
+.pos-pick .val { font-weight: 600; font-size: 15px; line-height: 1.3; }
+.odds-box { border: 1px solid var(--line-2); padding: 9px 0; text-align: center; font-weight: 700; font-size: 17px; }
+.pos[data-featured="true"] .odds-box { border-color: var(--accent); color: var(--accent); }
+.pos[data-status="LOST"] .odds-box { color: var(--muted); text-decoration: line-through; }
+.pos[data-status="WON"] .odds-box { border-color: color-mix(in srgb, var(--won) 55%, transparent); }
+.pos-foot { grid-column: 2 / -1; display: flex; align-items: center; gap: 24px; }
+.pos-foot .prob { flex: 0 1 240px; }
+.pos-side { display: flex; gap: 16px; align-items: center; margin-left: auto; }
+.pos-link { font-size: 12px; color: var(--text-2); border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.pos-link:hover { color: var(--text); border-color: var(--text); }
+@media (max-width: 640px) {
+  .pos { grid-template-columns: 48px minmax(0, 1fr) 68px; }
+  .pos-pick { grid-column: 2 / 3; grid-row: 2; }
+  .pos .odds-box { grid-column: 3; grid-row: 1 / span 2; align-self: start; }
+  .pos-foot { grid-column: 1 / -1; gap: 16px; }
+  .pos-foot .prob { flex: 1 1 auto; }
+  .pos-link { display: none; }
+}
+
+/* ---------- რეაქციები ---------- */
+.rx { display: inline-flex; align-items: stretch; border: 1px solid var(--line-2); }
+.rx button {
+  display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 6px 10px; cursor: pointer;
+  color: var(--text-2); font-size: 13px; font-weight: 600;
+}
+.rx button + button { border-left: 1px solid var(--line-2); }
+.rx button:hover { color: var(--text); background: var(--bg-raise); }
+.rx button[aria-pressed="true"][data-v="1"] { color: var(--won); }
+.rx button[aria-pressed="true"][data-v="-1"] { color: var(--lost); }
+.rx svg { width: 15px; height: 15px; }
+
+/* ---------- სექციები ---------- */
+.section { padding: clamp(36px, 5vw, 64px) 0; border-bottom: 1px solid var(--line); }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.section-head .more { font-family: var(--f-caps); font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+.section-head .more:hover { color: var(--text); }
+
+.two-col { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(24px, 4vw, 56px); }
+@media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+
+/* დღეების ნავიგაცია */
+.days { display: flex; gap: 0; border: 1px solid var(--line-2); width: max-content; max-width: 100%; overflow-x: auto; }
+.days a { padding: 9px 14px; font-size: 13px; white-space: nowrap; color: var(--text-2); display: grid; gap: 0; text-align: center; }
+.days a + a { border-left: 1px solid var(--line-2); }
+.days a small { font-size: 10px; color: var(--muted); }
+.days a:hover { color: var(--text); background: var(--bg-raise); }
+.days a[aria-current="date"] { background: var(--text); color: var(--bg); }
+.days a[aria-current="date"] small { color: #55545a; }
+.days a[data-has="false"] { opacity: .45; }
+
+/* სტატისტიკა */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-2); }
+.stats > div { padding: 16px 18px; display: grid; gap: 4px; }
+.stats > div + div { border-left: 1px solid var(--line-2); }
+.stats b { font-family: var(--f-caps); font-weight: 800; font-size: 30px; line-height: 1; }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } .stats > div:nth-child(3) { border-left: 0; } .stats > div:nth-child(n+3) { border-top: 1px solid var(--line-2); } }
+
+/* ბილეთების ბადე */
+.ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+
+/* ---------- განხილვები ---------- */
+.art-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+@media (max-width: 960px) { .art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .art-grid { grid-template-columns: 1fr; } }
+.art-card { display: grid; gap: 12px; align-content: start; }
+.art-cover { aspect-ratio: 16 / 10; background: var(--bg-raise); overflow: hidden; position: relative; }
+.art-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.art-card:hover .art-cover img { transform: scale(1.03); }
+.art-cover .match-chip { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg); font-size: 12px; font-weight: 600; }
+.art-card h3 { margin: 0; font-family: var(--f-caps); font-weight: 700; font-size: 18px; line-height: 1.2; text-transform: uppercase; }
+.art-card:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--accent); }
+.art-meta { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+.art-card p { margin: 0; color: var(--text-2); font-size: 14px; }
+
+.article { max-width: 760px; margin: 0 auto; }
+.article-hero { aspect-ratio: 16 / 9; background: var(--bg-raise); overflow: hidden; margin: 28px 0; }
+.article-hero img { width: 100%; height: 100%; object-fit: cover; }
+.article h1 { font-size: clamp(32px, 5vw, 56px); }
+.prose { font-size: 17px; line-height: 1.7; color: #dcdbd6; }
+.prose p { margin: 0 0 1.1em; }
+.prose h2 { font-family: var(--f-caps); font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: .03em; margin: 1.8em 0 .6em; color: var(--text); }
+.prose strong { color: var(--text); font-weight: 600; }
+.verdict { border: 1px solid var(--line-2); border-left: 3px solid var(--accent); padding: 20px 22px; margin: 32px 0; display: grid; gap: 14px; }
+
+/* კომენტარები */
+.comments { max-width: 760px; margin: 0 auto; }
+.comment { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.comment-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+.comment-head b { font-weight: 600; }
+.comment p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #d6d5d0; }
+
+/* ---------- ფორმები / ღილაკები ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--f-caps); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+  padding: 11px 18px; border: 1px solid var(--text); background: var(--text); color: var(--bg); cursor: pointer; border-radius: var(--r);
+}
+.btn:hover { background: transparent; color: var(--text); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.accent:hover { filter: brightness(1.1); background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--text); border-color: var(--line-2); }
+.btn.ghost:hover { border-color: var(--text); }
+.btn.danger { background: transparent; color: var(--lost); border-color: color-mix(in srgb, var(--lost) 40%, transparent); }
+.btn.danger:hover { background: var(--lost); color: #fff; }
+.btn.sm { padding: 7px 11px; font-size: 11px; }
+.btn[disabled] { opacity: .5; pointer-events: none; }
+
+.field { display: grid; gap: 6px; }
+.field > span { font-size: 12px; color: var(--text-2); font-weight: 500; }
+.field small { color: var(--muted); font-size: 12px; }
+.input, .select, .textarea {
+  width: 100%; background: var(--bg-sunk); border: 1px solid var(--line-2); border-radius: var(--r);
+  padding: 10px 12px; color: var(--text); font-size: 14px;
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+.textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+.input[type="color"] { padding: 4px; height: 42px; }
+.check { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.form-error { color: var(--lost); font-size: 13px; }
+.form-ok { color: var(--won); font-size: 13px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- ფუტერი ---------- */
+.site-footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; }
+.site-footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; }
+.site-footer p { margin: 0; max-width: 64ch; }
+
+.empty { padding: 40px 0; color: var(--muted); border-bottom: 1px solid var(--line); }
+.pager { display: flex; gap: 12px; margin-top: 32px; }
+.page-head { padding: clamp(28px, 4vw, 48px) 0 24px; border-bottom: 1px solid var(--line); }
+.page-head h1 { font-size: clamp(36px, 5.5vw, 72px); }
+.page-head .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+/* ============================================================
+   ადმინ პანელი
+   ============================================================ */
+.admin { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+.admin-side { border-right: 1px solid var(--line); padding: 20px 0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg-sunk); }
+.admin-side .brand { padding: 0 20px 20px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.admin-nav { display: grid; padding: 12px 8px; gap: 2px; }
+.admin-nav a { padding: 10px 12px; font-size: 14px; color: var(--text-2); display: flex; justify-content: space-between; border-left: 2px solid transparent; }
+.admin-nav a:hover { color: var(--text); background: var(--bg-raise); }
+.admin-nav a[aria-current="page"] { color: var(--text); border-left-color: var(--accent); background: var(--bg-raise); }
+.admin-nav .badge { font-size: 11px; color: var(--muted); }
+.admin-side .foot { margin-top: auto; padding: 12px 20px; display: grid; gap: 8px; font-size: 13px; }
+.admin-main { padding: 28px clamp(16px, 3vw, 40px) 80px; min-width: 0; }
+.admin-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.admin-head h1 { font-family: var(--f-caps); font-weight: 800; font-size: 32px; text-transform: uppercase; margin: 0; line-height: 1; }
+.panel { border: 1px solid var(--line-2); background: var(--bg-raise); padding: 20px; }
+.panel + .panel { margin-top: 20px; }
+.panel h2 { font-family: var(--f-caps); font-weight: 700; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.span-2 { grid-column: span 2; }
+.span-all { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 12px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font-family: var(--f-caps); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 10px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.table td { padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:hover td { background: rgba(255,255,255,.015); }
+.table .actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line-2); }
+.inline-form { display: flex; gap: 6px; align-items: center; }
+.inline-form .select, .inline-form .input { padding: 6px 8px; font-size: 13px; width: auto; }
+.inline-form .select { min-width: 118px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line-2); margin-bottom: 24px; }
+.kpis > div { padding: 18px; display: grid; gap: 6px; }
+.kpis > div + div { border-left: 1px solid var(--line-2); }
+.kpis b { font-family: var(--f-caps); font-weight: 800; font-size: 34px; line-height: 1; }
+.pick-list { display: grid; gap: 0; border: 1px solid var(--line-2); max-height: 520px; overflow: auto; }
+.pick-item { display: grid; grid-template-columns: 24px 54px minmax(0, 1fr) minmax(0, 1fr) 60px; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14px; }
+.pick-item:hover { background: var(--bg-sunk); }
+.pick-item input { accent-color: var(--accent); width: 16px; height: 16px; }
+.pick-item[data-on="true"] { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.summary-bar { position: sticky; bottom: 0; background: var(--bg); border: 1px solid var(--line-2); padding: 16px 20px; display: flex; gap: 28px; align-items: center; flex-wrap: wrap; margin-top: 20px; }
+.summary-bar b { font-family: var(--f-caps); font-weight: 800; font-size: 26px; }
+.thumb { width: 44px; height: 44px; object-fit: contain; background: var(--bg-sunk); border: 1px solid var(--line); }
+.thumb.wide { width: 80px; object-fit: cover; }
+.swatch { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; border: 1px solid var(--line-2); }
+.notice { border: 1px solid var(--line-2); border-left: 3px solid var(--accent); padding: 12px 14px; font-size: 13px; color: var(--text-2); }
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login form { width: min(380px, 100%); display: grid; gap: 16px; }
+.mono-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+@media (max-width: 900px) {
+  .admin { grid-template-columns: 1fr; }
+  .admin-side { position: static; height: auto; }
+  .admin-nav { grid-auto-flow: column; overflow-x: auto; }
+  .admin-side .foot { display: none; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .span-2 { grid-column: auto; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+}
